@@ -1,152 +1,82 @@
-# OT Attack Detection and AI Investigation: Design
+# JANUS: Design
 
-Date: 2026-12-11
-Event: 2026 OT Hackathon, McGill (Dec 11 to 14), Track 1
-Repository: hackathon GitHub organization
-
-Status (Dec 11): built without Malcolm and ZenithVector for now. A local SQLite evidence store (`janus/store.py`) holds the records, alerts and incidents behind the same read-only agent tools, and nearest-neighbor search over the baseline year stands in for ZenithVector similarity search. The public captures are handled by the Modbus/TCP pcap detector (`janus/detect/modbus_pcap.py`). HAI is not wired in yet.
+Date: 2026-12-11, updated as built
+Event: 2026 OT Hackathon, McGill University, Montréal (December 11-14, 2026), Track 1
+Repository: https://github.com/syemador/janus
 
 ## 1. Intent
 
-The system detects attacks on industrial control systems in two layers at once: the network traffic between controllers and supervisory hosts, and the physical process values the controllers report (pressure, flow, tank level). Every alert then goes to AI agents that triage it, pivot through the evidence in Malcolm and ZenithVector, and write an explanation an operator can act on. The value of the system is that an analyst receives one incident with its evidence already gathered and explained, instead of separate network and process alarms that someone has to reconcile by hand.
+JANUS detects attacks on industrial control systems in two layers at once: the network traffic between controllers and supervisory hosts, and the physical process values the controllers report (pressure, flow, tank level). Every incident then goes to AI agents that triage it, pivot through the evidence and write an explanation an operator can act on. The value of the system is that an analyst receives one incident with its evidence already gathered and explained, instead of separate network and process alarms that someone has to reconcile by hand.
+
+Two further components test and extend that detection. A red-team agent attacks a hydraulic simulation of the plant until it has tried every action on the plant's attack surface, and reports which attacks JANUS misses. A Modbus/TCP honeypot of decoy PLCs turns any contact from an intruder into an alert on the network layer.
 
 ## 2. Goals, non-goals, anti-goals
 
 Goals:
 
-- Detect attacks in network traffic using the sessions, assets and protocol records in the shared Malcolm instance.
-- Detect attacks in process values (pressure, flow, level) using the telemetry in the shared ZenithVector instance.
-- Fuse network and process alerts that describe the same asset and time window into one incident.
-- Run three agents on each incident: triage, investigation with pivots, and explanation.
-- Measure detection quality on the labeled attacks in the loaded datasets, and measure whether the agents name the correct asset and attack.
+- Detect attacks in process values (pressure, flow, level) and in network traffic, and fuse alerts on the same asset and time into one incident.
+- Run three agents on each incident (triage, investigation with pivots, explanation), with every claim citing a record.
+- Measure detection on labeled attacks and measure whether the agents name the correct asset.
+- Find the attacks JANUS misses before an attacker does, with a red-team campaign that covers the whole attack surface.
+- Give the network layer a high-confidence signal with decoy controllers.
 
 Non-goals:
 
-- Training large models. The agents use the provided API keys and the local models on the DGX Spark machines.
-- Running our own Malcolm or ZenithVector. Both are shared hackathon services.
+- Training large models. The agents use an OpenAI-compatible endpoint: the OpenAI API or a local model on a DGX Spark.
 - Automated response. The agents recommend actions; they never write to a controller, a capture or a dataset.
+- Attacking anything outside the simulation. Red-team actions run only inside the hydraulic simulation, and the honeypot probe talks only to a honeypot on the same machine.
 
 Anti-goals (failure even if the demo runs):
 
-- An agent states a fact that no Malcolm or ZenithVector record supports.
-- A detection score reported in the demo that was not computed by `eval/` on the labeled test data.
+- An agent states a fact no evidence record supports.
+- A reported number that was not computed into a result file by the pipeline.
 - A detector tuned on test labels.
 
 ## 3. Constraints
 
-- Malcolm (shared): ingests live captures and PCAPs from the testbeds and the 1553 bus, parses OT and IT protocols, and serves sessions, assets and anomalies. All four datasets are loaded.
-- ZenithVector (shared): embeds OT telemetry, logs and documents into a searchable vector space with similarity search and retrieval. All four datasets are loaded.
-- Datasets loaded in both services: HAI (ETRI), BATADAL (C-Town water distribution), the Mississippi State gas pipeline datasets, and the public ICS network capture collections.
-- Models: OpenAI API key plus local models on the DGX Spark machines.
-- Agents are read-only against both services.
+- The shared Malcolm and ZenithVector instances hold the hackathon datasets. The current build uses a local SQLite evidence store behind the same read-only tool interface, so the agents do not change when the services are connected.
+- Models: OpenAI API key (the organizers asked for `gpt-6.1-terra`) and local models on the DGX Spark machines.
 - Commits carry no AI attribution and use type-tagged messages (`dev:`, `exp:`, `docs:`).
 
 ## 4. Approaches considered
 
-A. BATADAL as the single backbone, with Modbus/TCP traffic synthesized from its rows so Malcolm sees packets for the same incidents. Cross-layer incidents exist, but the network evidence is ours, not field data. Rejected now that the other datasets are loaded, since synthetic packets weaken the network-detection results.
+A. BATADAL as the single backbone, with Modbus/TCP traffic synthesized from its rows. Rejected: synthetic packets weaken the network-detection results.
 
-B. Each dataset used for the layer it actually records, with the gas pipeline set as the cross-layer backbone. **Chosen.** Each record in the Mississippi State gas pipeline data holds the Modbus transaction fields and the process values (pressure, setpoint, control mode) for the same instant, with attack classes labeled, so fused incidents come from recorded data rather than synthetic data. BATADAL and HAI give the process detectors larger and richer telemetry; the public captures give Malcolm-native network detection on raw packets.
+B. Each dataset used for the layer it records, with the Mississippi State gas pipeline set as the cross-layer backbone. **Chosen.** Each gas pipeline record holds the Modbus transaction fields and the process values for the same instant, so cross-layer incidents come from recorded data.
 
-C. Separate per-layer detectors with no fusion. Rejected because the agents would never see an incident that spans both layers, and that cross-layer story is the core of the goal.
+C. Separate per-layer detectors with no fusion. Rejected: the agents would never see an incident that spans both layers.
 
-## 5. Dataset roles
+## 5. Components as built
 
-| Dataset | Layer | Used for |
+| Component | Code | Data |
 |---|---|---|
-| Gas pipeline (Mississippi State) | network and process, same records | cross-layer incidents; fusion and agent evaluation |
-| BATADAL | process (level, flow, pressure, pump and valve state) | process detectors; physics checks on the C-Town network |
-| HAI | process (boiler, turbine, water treatment) | process detectors on a second plant; generality check |
-| Public ICS captures | network (raw packets) | Malcolm-based network detection |
+| Process detectors: residual model, control rule, never-seen state, replay | `janus/detect/process_batadal.py` | BATADAL; simulated C-Town weeks |
+| Cross-layer classifiers | `janus/detect/gas.py` | Gas pipeline, first 70% trains, last 30% held out |
+| Modbus/TCP rules | `janus/detect/modbus_pcap.py` | Any pcap pair (baseline, suspect) |
+| Honeypot: decoy PLC10 and PLC11, request log, ingestion | `janus/honeypot/` | Requests to the decoys |
+| Alert record, fusion, evidence store | `janus/schema.py`, `janus/fusion.py`, `janus/store.py` | All of the above |
+| Agents: tools, prompts, routing, citation check | `janus/agents/` | Evidence store |
+| Live attack view | `janus/demo.py` | BATADAL test set, CTOWN.INP |
+| Red-team campaign: attack surface, simulation, blue team, video page | `janus/redteam/` | CTOWN.INP through WNTR |
+| README result rendering | `janus/report.py` | `eval/results/*.json` |
 
-## 6. Architecture
+## 6. Decisions
 
-```
- Malcolm (shared)            ZenithVector (shared)
- sessions, Zeek/Suricata     telemetry, logs, documents (vectors)
-        |                              |
-   detect/network              detect/process
-        \                            /
-         ------- alert schema -------
-                     |
-                 fusion/  (asset + time window -> incident)
-                     |
-                 agents/  triage -> investigate -> explain
-                     |
-            incident report + ZenithVector case record
-```
+- Agents are read-only, and every claim must cite an existing record ID; a validator gives one repair round.
+- Ground-truth labels never enter the evidence store.
+- Incidents with both layers rank 1.5 times higher; each extra independent detector adds 10%.
+- All three agent roles and the red-team planner run on `gpt-6.1-terra` with `reasoning_effort: none`, the setting under which that model accepts tool calls on `/v1/chat/completions`. A DGX Spark endpoint replaces any role through `config.yaml`.
+- The investigation agent has `pump_pressure_agreement`, because a replay attack makes the concealed signals look normal and the independent pressure sensor witnesses the pump's actual state.
+- Red-team campaign: every concealment level of an action reuses the same simulated week (one seed per action), so only the reported data changes between tests. The simulation blue team's threshold comes from attack-free weeks only.
+- Results are computed once into `eval/results/` and the README's result blocks are rendered from those files.
 
-### 6.1 Network detection (`detect/network`)
+## 7. Evaluation as built
 
-- Pull Zeek protocol records (Modbus, DNP3, S7, EtherNet/IP as present), connection records and Suricata alerts from Malcolm's search API.
-- Rules: writes from a host that is not an established master, function codes outside the baseline set for a master/slave pair, new master/slave pairs, request-rate bursts (flooding), and scans across unit IDs or registers.
-- Baselines are learned from the attack-free portion of each capture set.
+- BATADAL: competition score S on the test set, scored once after tuning on training set 2.
+- Gas pipeline: per-class recall for each layer and either-layer binary precision, recall and F1 on the held-out 30%.
+- Agents: asset hit rate over the seven BATADAL test attacks and the share of claims fully cited.
+- Red team: harmful attacks, detections during the attack, misses and median time to first alarm, per concealment level.
 
-### 6.2 Process detection (`detect/process`)
+## 8. Findings that shape the next step
 
-Three scores per time window, each trained only on attack-free data:
-
-1. Residual model: predict each sensor from the others and recent history; flag large prediction errors and name the sensors responsible.
-2. Physics checks (BATADAL): a tank's level change must agree with the pump and valve flows into and out of it; pump status must agree with its flow.
-3. ZenithVector distance: embed sliding windows of the sensor vector; a window far from its nearest attack-free neighbors scores high.
-
-### 6.3 Gas pipeline cross-layer detection
-
-Each gas pipeline record carries both layers, so its detector checks the Modbus fields (function code, address, command values) and the process values (pressure against setpoint, control mode, pump and solenoid state) together, and emits one network alert and one process alert per suspicious record with the same record ID.
-
-### 6.4 Alert schema
-
-Every detector emits the same JSON object: `alert_id`, `dataset`, `layer` (network or process), `asset` (host, unit ID, zone or sensor group), `t_start`, `t_end`, `score`, `detector`, `evidence` (list of Malcolm or ZenithVector record IDs), `features` (the sensors or fields that drove the score).
-
-### 6.5 Fusion (`fusion/`)
-
-Alerts on the same asset or zone whose time windows overlap, or fall within a configurable gap, join one incident. An incident with both layers ranks above a single-layer incident of equal score.
-
-### 6.6 Agents (`agents/`)
-
-All three agents use tool calling and read-only tools. Every factual sentence in their output carries at least one record ID, and a validator rejects output whose cited IDs do not exist.
-
-- Triage: assigns severity, checks known false-positive patterns (maintenance writes from the engineering workstation, sensor dropouts), and decides whether the incident goes to investigation.
-- Investigation: pivots with these tools:
-  - `malcolm_sessions(host, t0, t1)`, `malcolm_protocol_records(host, t0, t1, protocol)`, `malcolm_alerts(t0, t1)`
-  - `zv_similar_windows(window_id, k)`, `zv_similar_records(record_id, k)`
-  - `zv_search_documents(query)` over MITRE ATT&CK for ICS, dataset documentation and control descriptions
-  - `telemetry_window(dataset, sensors, t0, t1)`
-- Explanation: writes the incident narrative (what happened, on which asset, through which channel, with what physical effect), maps it to ATT&CK for ICS techniques, and recommends next steps for the operator.
-
-Model routing: one client for any OpenAI-compatible endpoint, set in config. Default: triage on a local DGX Spark model, investigation and explanation on the OpenAI API. Switching everything to local keeps OT data on site.
-
-### 6.7 ZenithVector case memory
-
-Each closed incident is written back to ZenithVector as an embedded case (summary, techniques, assets, evidence IDs), so later investigations retrieve similar past incidents.
-
-## 7. Evaluation (`eval/`)
-
-- BATADAL: the competition score S, combining time-to-detection and classification performance, computed on the test set.
-- HAI: TaPR, the dataset's own range-based metric.
-- Gas pipeline: per-attack-class precision, recall and F1.
-- Public captures: per-attack precision and recall where labels exist.
-- Agents: over the labeled attacks, the share of incidents where the agent names the correct asset and attack class, and the share of output sentences whose cited records exist and support them (checked by the validator plus a manual sample).
-
-Results are computed once into `eval/results/` with a manifest; the demo and slides render from those stored files.
-
-## 8. Repository layout
-
-```
-detect/network/    detect/process/    fusion/
-agents/            clients/  (Malcolm, ZenithVector, model endpoints)
-eval/              demo/     docs/
-```
-
-## 9. Decided as Claude's calls (check these)
-
-- Approach B and the dataset roles in section 5.
-- Model routing default: local triage, OpenAI for investigation and explanation.
-- Agents are read-only and every claim must cite a record ID.
-- Fused cross-layer incidents rank above single-layer incidents.
-
-## 10. Left to the builder
-
-- Endpoints, credentials and index names for Malcolm and ZenithVector (placeholders in `clients/` until known).
-- How the gas pipeline records appear in each service (as parsed sessions in Malcolm, as records in ZenithVector, or both).
-- Window length and stride for the process detectors, chosen on attack-free validation data.
-- Which local model on the DGX Spark serves triage.
+The campaign shows that replay inside one zone does not hide an attack from the process detectors, while replay of every reading in the plant from the SCADA server can. That path needs controls outside the SCADA data stream: the honeypot, network monitoring of the SCADA server's and engineering workstation's commands, and an independent measurement path. Connecting JANUS to Malcolm brings the network monitoring; the hackathon testbed captures and the HAI dataset are the next data sources.
