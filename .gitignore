@@ -11,3 +11,5 @@ demo/campaign.json
 demo/janus_redteam.html
 demo/janus_redteam.mp4
 temp.*
+*.egg-info/
+build/

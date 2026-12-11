@@ -6,6 +6,9 @@
   python -m janus eval-agents                 run the agents on every BATADAL test attack
   python -m janus pcap BASELINE.pcap SUSPECT.pcap   Modbus/TCP detection on captures
   python -m janus demo                        write the live attack view to demo/janus_live.html
+  python -m janus report                      rebuild the README result tables from eval/results
+  python -m janus honeypot serve|probe|ingest|demo
+                                              decoy Modbus PLCs; every contact becomes an alert
   python -m janus redteam [--planner llm] [--video]
                                               red-team campaign on the simulated plant, played as a video
   python -m janus models --role ROLE          list model IDs the role's endpoint serves
@@ -34,6 +37,16 @@ def main(argv=None):
     q.add_argument("baseline")
     q.add_argument("suspect")
     sub.add_parser("demo")
+    sub.add_parser("report", help="rebuild the README result tables from eval/results")
+    q = sub.add_parser("honeypot")
+    hp = q.add_subparsers(dest="hp", required=True)
+    h = hp.add_parser("serve", help="run the decoy PLCs until Ctrl+C")
+    h.add_argument("--host", default="0.0.0.0")
+    h.add_argument("--port", type=int, default=5020)
+    h = hp.add_parser("probe", help="scripted self-test against a honeypot on this machine")
+    h.add_argument("--port", type=int, default=5020)
+    hp.add_parser("ingest", help="turn the honeypot log into alerts and incidents")
+    hp.add_parser("demo", help="start the decoys, probe them, ingest, list incidents")
     q = sub.add_parser("redteam")
     q.add_argument("--planner", choices=["systematic", "llm"], default="systematic")
     q.add_argument("--video", action="store_true", help="also render demo/janus_redteam.mp4")
@@ -91,6 +104,45 @@ def main(argv=None):
         from .demo import export
         print(f"live view written to {export()}; open it in a browser")
 
+    elif a.cmd == "report":
+        from .report import render
+        print("README blocks rendered: " + ", ".join(render()))
+
+    elif a.cmd == "honeypot":
+        from .honeypot import ingest as HI
+        from .honeypot import probe as HP
+        from .honeypot.server import LOG, Honeypot
+        if a.hp == "serve":
+            print(f"decoy PLCs on {a.host}:{a.port} (units {', '.join(map(str, Honeypot().decoys))}); "
+                  f"log {LOG}; Ctrl+C to stop")
+            try:
+                Honeypot().serve(a.host, a.port)
+            except KeyboardInterrupt:
+                pass
+        elif a.hp == "probe":
+            for step, result in HP.run(a.port):
+                print(f"{step:<45} {result}")
+        else:
+            log = LOG
+            if a.hp == "demo":
+                log = LOG.with_name("honeypot_demo.jsonl")
+                log.unlink(missing_ok=True)
+                hp_ = Honeypot(log)
+                port = hp_.start_in_thread()
+                print(f"decoys listening on 127.0.0.1:{port}")
+                for step, result in HP.run(port):
+                    print(f"  {step:<45} {result}")
+                hp_.stop()
+            incs = HI.ingest(log)
+            print(f"{len(incs)} honeypot incident(s) in the evidence store")
+            for i in incs:
+                print(f"{i.incident_id}  score {i.score:5.1f}  source {i.asset}  "
+                      f"{', '.join(sorted({x.detector for x in i.alerts}))}")
+                for x in i.alerts:
+                    print(f"    {x.detail}")
+            if incs:
+                print(f"investigate with: python -m janus investigate {incs[0].incident_id}")
+
     elif a.cmd == "redteam":
         from .redteam import blue as BT
         from .redteam.agent import Campaign
@@ -104,6 +156,7 @@ def main(argv=None):
         else:
             s = camp.systematic()
         camp.save(planner=a.planner)
+        print(f"results: {camp.save_results(a.planner)}")
         print(f"\n{s['episodes']} attacks run, {s['coverage']['actions_complete']}/{s['actions']} actions covered, "
               f"{s['vulnerabilities']} vulnerabilities, {s['gaps']} missed by JANUS under some concealment")
         print(f"video page: {export_view()}")

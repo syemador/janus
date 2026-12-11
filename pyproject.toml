@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "janus-ot"
+version = "1.0.0"
+description = "Two-layer attack detection for industrial control systems, with AI agents that triage, investigate and explain every incident, a red-team agent and a Modbus honeypot."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=2.0", "pandas>=2.2", "scikit-learn>=1.5", "scipy>=1.13", "openai>=1.50",
+  "scapy>=2.6", "pyyaml>=6.0", "wntr>=1.2", "six>=1.16", "networkx>=3.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+video = ["playwright>=1.40"]
+
+[project.scripts]
+janus = "janus.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["janus*"]
+
+[tool.setuptools.package-data]
+janus = ["*.html", "redteam/*.html"]

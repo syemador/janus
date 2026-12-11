@@ -136,3 +136,35 @@ def test_redteam_surface_and_concealment():
     assert (rep["L_T3"].iloc[48:72].values == true["L_T3"].iloc[24:48].values).all()
     assert (rep["L_T1"] == true["L_T1"]).all()  # other zones untouched
     assert (conceal(true, "T3", 48, 72, "none") == true).all().all()
+
+
+def test_honeypot_logs_every_request_and_raises_one_incident(tmp_path):
+    import json as _json
+
+    from janus.honeypot import ingest as HI
+    from janus.honeypot import probe as HP
+    from janus.honeypot.server import Honeypot
+
+    log = tmp_path / "hp.jsonl"
+    hp = Honeypot(log)
+    port = hp.start_in_thread()
+    try:
+        steps = dict(HP.run(port))
+    finally:
+        hp.stop()
+    assert steps["unit 1: read device identification"] == "exception 11"  # not a decoy unit
+    assert steps["unit 10: read device identification"].startswith("device C-Town Water")
+    assert steps["unit 10: read holding registers 0-6"].startswith("registers")
+    assert steps["unit 11: unsupported function code 90"] == "exception 1"
+    events = [_json.loads(l) for l in log.read_text().splitlines()]
+    kinds = {e["kind"] for e in events}
+    assert {"connect", "discovery", "read", "write"} <= kinds
+    write = next(e for e in events if e["function"] == 6)
+    assert write["decoy"] == "PLC10" and write["address"] == 6 and write["values"] == [900]
+    store = EvidenceStore(tmp_path / "e.sqlite")
+    incidents = HI.ingest(log, store)
+    assert len(incidents) == 1  # one source host, one burst
+    dets = {a.detector for a in incidents[0].alerts}
+    assert dets == {"honeypot_discovery", "honeypot_read", "honeypot_write"}
+    assert incidents[0].score >= 10
+    assert store.has_records(incidents[0].alerts[0].evidence[:1])

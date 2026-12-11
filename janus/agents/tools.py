@@ -200,7 +200,7 @@ SCHEMAS = {
     "telemetry_window": _fn(
         "telemetry_window",
         "Records of one dataset between two ISO timestamps, evenly sampled to max_rows. "
-        "Datasets: batadal:test, batadal:train2, batadal:train1 (normal baseline), gas.",
+        "Datasets: batadal:test, batadal:train2, batadal:train1 (normal baseline), gas, honeypot.",
         {"dataset": _S, "t_start": _S, "t_end": _S, "columns": _SL,
          "max_rows": {"type": "integer"}}, ["dataset", "t_start", "t_end"]),
     "concurrent_alerts": _fn("concurrent_alerts",

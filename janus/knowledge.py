@@ -26,6 +26,9 @@ TECHNIQUES = {
               "Network scanning to find controllers and field devices."),
     "T0888": ("Remote System Information Discovery",
               "Querying devices for identity, function support and configuration."),
+    "T0861": ("Point & Tag Identification",
+              "Reading a controller's registers and tags to learn what each value controls."),
+    "T0801": ("Monitor Process State", "Collecting process values to understand the plant."),
     "T0827": ("Loss of Control", "Operators can no longer command the process."),
     "T0879": ("Damage to Property", "Physical damage such as tank overflow or equipment wear."),
 }
@@ -41,6 +44,9 @@ DETECTOR_TECHNIQUES = {
     "unusual_function": ["T0855", "T0888"],
     "rate_burst": ["T0814"],
     "exception_storm": ["T0846", "T0888"],
+    "honeypot_discovery": ["T0846", "T0888"],
+    "honeypot_read": ["T0861", "T0801"],
+    "honeypot_write": ["T0855", "T0836"],
 }
 
 GAS_CLASS_TECHNIQUES = {
@@ -61,4 +67,9 @@ PLANT_CONTEXT = {
         "HMI. Each record is one Modbus command or response with its network fields and, where "
         "present, setpoint, PID parameters, control mode, pump, solenoid and pressure."),
     "modbus": "Modbus/TCP packet capture parsed into one record per request or response.",
+    "honeypot": (
+        "Modbus/TCP honeypot: decoy PLCs (PLC10 on unit 10, PLC11 on unit 11) placed on the "
+        "control network. No legitimate system is configured to contact them, so every request "
+        "comes from an attacker or a misconfigured host. Each record is one connection or request "
+        "with the source address, unit, function code, register address and written values."),
 }
