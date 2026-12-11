@@ -52,6 +52,8 @@ def run_agent(role: str, cfg: RoleConfig, client, tools: Toolbox, task: str,
             kwargs["tools"] = schemas
         if cfg.temperature is not None:
             kwargs["temperature"] = cfg.temperature
+        if cfg.reasoning_effort is not None:
+            kwargs["reasoning_effort"] = cfg.reasoning_effort
         resp = client.chat.completions.create(**kwargs)
         msg = resp.choices[0].message
         calls = getattr(msg, "tool_calls", None) or []

@@ -21,6 +21,9 @@ class RoleConfig:
     base_url: str | None = None
     api_key_env: str = "OPENAI_API_KEY"
     temperature: float | None = None  # many reasoning models accept only the default
+    # Some OpenAI reasoning models accept function tools on /v1/chat/completions only with
+    # reasoning_effort "none". Left unset, the parameter is not sent (local servers need that).
+    reasoning_effort: str | None = None
     max_tool_rounds: int = 8
 
 

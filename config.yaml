@@ -3,19 +3,24 @@
 # base_url: null means api.openai.com. For a local model on a DGX Spark, point base_url at
 # its server, for example http://<spark-host>:8000/v1 (vLLM) or http://<spark-host>:11434/v1
 # (Ollama), and set model to the served model name.
+# reasoning_effort: none is required for gpt-6.1-terra to call tools through
+# /v1/chat/completions; delete the line for local servers that reject the parameter.
 agents:
   triage:
-    model: gpt-5.5
+    model: gpt-6.1-terra
     base_url: null
     api_key_env: OPENAI_API_KEY
+    reasoning_effort: none
     max_tool_rounds: 4
   investigate:
-    model: gpt-5.5
+    model: gpt-6.1-terra
     base_url: null
     api_key_env: OPENAI_API_KEY
+    reasoning_effort: none
     max_tool_rounds: 10
   explain:
-    model: gpt-5.5
+    model: gpt-6.1-terra
     base_url: null
     api_key_env: OPENAI_API_KEY
+    reasoning_effort: none
     max_tool_rounds: 4
