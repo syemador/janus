@@ -6,6 +6,8 @@
   python -m janus eval-agents                 run the agents on every BATADAL test attack
   python -m janus pcap BASELINE.pcap SUSPECT.pcap   Modbus/TCP detection on captures
   python -m janus demo                        write the live attack view to demo/janus_live.html
+  python -m janus redteam [--planner llm] [--video]
+                                              red-team campaign on the simulated plant, played as a video
   python -m janus models --role ROLE          list model IDs the role's endpoint serves
 """
 from __future__ import annotations
@@ -32,6 +34,11 @@ def main(argv=None):
     q.add_argument("baseline")
     q.add_argument("suspect")
     sub.add_parser("demo")
+    q = sub.add_parser("redteam")
+    q.add_argument("--planner", choices=["systematic", "llm"], default="systematic")
+    q.add_argument("--video", action="store_true", help="also render demo/janus_redteam.mp4")
+    q.add_argument("--browser", default=None, help="path to a Chrome or Chromium binary for --video")
+    q.add_argument("--retrain", action="store_true", help="refit the blue team on fresh normal runs")
     q = sub.add_parser("models")
     q.add_argument("--role", default="triage")
     a = p.parse_args(argv)
@@ -83,6 +90,26 @@ def main(argv=None):
     elif a.cmd == "demo":
         from .demo import export
         print(f"live view written to {export()}; open it in a browser")
+
+    elif a.cmd == "redteam":
+        from .redteam import blue as BT
+        from .redteam.agent import Campaign
+        from .redteam.view import export as export_view
+        b = BT.train() if a.retrain else BT.load()
+        camp = Campaign(b)
+        if a.planner == "llm":
+            from .agents.llm import client_for, load_roles
+            role = load_roles()["redteam"]
+            s = camp.llm(role, client_for(role))
+        else:
+            s = camp.systematic()
+        camp.save(planner=a.planner)
+        print(f"\n{s['episodes']} attacks run, {s['coverage']['actions_complete']}/{s['actions']} actions covered, "
+              f"{s['vulnerabilities']} vulnerabilities, {s['gaps']} missed by JANUS under some concealment")
+        print(f"video page: {export_view()}")
+        if a.video:
+            from .redteam.video import record
+            print(f"video: {record(browser=a.browser)}")
 
     elif a.cmd == "models":
         from .agents.llm import client_for, load_roles

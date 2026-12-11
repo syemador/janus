@@ -31,6 +31,26 @@ The full design connects to Malcolm as the capture-and-search layer and to Zenit
 
 ![JANUS live view during attack 8](docs/live-view.png)
 
+## Red-team campaign
+
+`python -m janus redteam` runs an attack agent against a hydraulic simulation of C-Town (the same EPANET model, run through WNTR) while JANUS watches the simulated SCADA data. The agent keeps attacking until it has tried every action on the plant's attack surface:
+
+- changing a pump's or the valve's switching thresholds through a program download to its PLC,
+- commanding a pump or the valve on or off,
+- falsifying a tank level on the link between two PLCs.
+
+When an action harms the process (a drained or overfilled tank, lost service pressure, a pump forced to cycle), the agent escalates its concealment: replaying recorded readings, replaying them with noise, replaying every reading of the zone, and finally replaying every reading in the plant from the SCADA server. A vulnerability is an action that harms the process; a miss is a vulnerability that some concealment level carries past JANUS during the attack.
+
+The JANUS blue team for this campaign is fitted on attack-free simulated weeks only, and its alarm threshold is the highest score seen on held-out normal weeks plus a margin.
+
+In the current run, the agent tried all 54 actions in 202 attacks and found 37 vulnerabilities. JANUS detected every one of them under no concealment and under replay inside the attacked zone. It missed 17 of them when the attacker replayed the whole plant from the SCADA server, because the process data then shows a normal week. That path has to be caught on the network side, where the SCADA server compromise and its commands are visible.
+
+The page `demo/janus_redteam.html` plays the campaign like a video. The vulnerability graph runs from the attacker through the entry points, the control centre, the nine PLCs and the field devices to the tanks; each attack's path lights up hop by hop with its ATT&CK for ICS technique, harmed tanks turn red and the PLCs, pumps and tanks of missed attacks get a violet outline. Next to it, the tank gauges show the real level against the level the operator sees, and the findings table records which concealment levels JANUS caught. `--video` also renders a one-minute highlight reel to `demo/janus_redteam.mp4` (needs Playwright with Chromium, and ffmpeg). `--planner llm` lets the model in `config.yaml` (role `redteam`) choose each next attack through tool calls instead of the systematic walk.
+
+The PLC map follows the controller roles named in the BATADAL attack descriptions; roles the descriptions do not name are marked as inferred in `janus/redteam/plant.py`.
+
+![Red-team campaign: PU4 forced on through PLC3 overfills tank T3](docs/redteam.png)
+
 ## Results
 
 Computed once by `python -m janus build` into `eval/results/metrics.json`.
@@ -87,6 +107,7 @@ python -m janus investigate <INCIDENT_ID>  # report printed and saved to demo/re
 python -m janus eval-agents                # agents on all seven BATADAL test attacks
 python -m janus pcap baseline.pcap suspect.pcap
 python -m janus demo                          # live attack view in demo/janus_live.html
+python -m janus redteam --video               # red-team campaign, video page and MP4
 pytest -q
 ```
 

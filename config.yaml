@@ -24,3 +24,9 @@ agents:
     api_key_env: OPENAI_API_KEY
     reasoning_effort: none
     max_tool_rounds: 4
+  redteam:
+    model: gpt-6.1-terra
+    base_url: null
+    api_key_env: OPENAI_API_KEY
+    reasoning_effort: none
+    max_tool_rounds: 400

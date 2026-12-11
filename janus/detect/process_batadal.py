@@ -92,11 +92,13 @@ class ResidualModel:
         return raw & (run_len >= self.cfg.min_hours)
 
 
-def control_rule_flags(df: pd.DataFrame) -> pd.DataFrame:
+def control_rule_flags(df: pd.DataFrame, margin: float = 0.0) -> pd.DataFrame:
+    """`margin` (metres) ignores readings within that distance of a threshold, where hourly
+    sampling can catch a pump between the level crossing and the switch."""
     out = {}
     for act, (tank, lo, hi) in CONTROL_RULES.items():
         s, level = df[f"S_{act}"], df[tank]
-        out[act] = ((level < lo) & (s == 0)) | ((level > hi) & (s == 1))
+        out[act] = ((level < lo - margin) & (s == 0)) | ((level > hi + margin) & (s == 1))
     return pd.DataFrame(out, index=df.index)
 
 

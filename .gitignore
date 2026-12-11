@@ -7,3 +7,7 @@ data/processed/
 demo/reports/
 .env
 demo/janus_live.html
+demo/campaign.json
+demo/janus_redteam.html
+demo/janus_redteam.mp4
+temp.*

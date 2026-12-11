@@ -117,3 +117,22 @@ def test_agent_chain_with_citation_repair(tmp_path):
     assert rep["triage"]["errors"] == []  # repaired after one round
     assert rep["citations"]["explain"] == {"claims": 2, "fully_cited": 2}
     assert "T0856" in to_markdown(rep)
+
+
+def test_redteam_surface_and_concealment():
+    import numpy as np
+    from janus.redteam.plant import CONCEALMENT, attack_surface
+    from janus.redteam.sim import COLUMNS, conceal
+
+    surface = attack_surface()
+    ids = [a.action_id for a in surface]
+    assert len(ids) == len(set(ids)) and len(ids) >= 50
+    assert {"PU4-thresholds-drain", "V2-force_on", "L_T7-spoof_high"} <= set(ids)
+    assert CONCEALMENT[0] == "none" and CONCEALMENT[-1] == "replay_plant"
+    idx = pd.date_range("2030-01-01", periods=96, freq="h")
+    true = pd.DataFrame(np.arange(96 * len(COLUMNS), dtype=float).reshape(96, -1), index=idx,
+                        columns=COLUMNS)
+    rep = conceal(true, "T3", 48, 72, "replay")
+    assert (rep["L_T3"].iloc[48:72].values == true["L_T3"].iloc[24:48].values).all()
+    assert (rep["L_T1"] == true["L_T1"]).all()  # other zones untouched
+    assert (conceal(true, "T3", 48, 72, "none") == true).all().all()
