@@ -26,7 +26,9 @@ from . import sim
 from .plant import CONCEALMENT, CONCEALMENT_TEXT, PLCS, Action, attack_surface
 
 T0, T1, DAYS = 48, 108, 7
+SEED0 = 500
 OUT = Path(__file__).resolve().parents[2] / "demo" / "campaign.json"
+RESULTS = Path(__file__).resolve().parents[2] / "eval" / "results" / "redteam.json"
 DETECTORS = ["residual", "control_rule", "novel_state", "replay"]
 
 
@@ -58,11 +60,21 @@ def _impact(true: pd.DataFrame, ex: dict, base: pd.DataFrame, exb: dict, a: Acti
     return out
 
 
-def run_episode(blue: B.Blue, a: Action, concealment: str, seed: int) -> dict:
+def simulate_action(a: Action, seed: int) -> tuple:
+    """The physical side of an attack: the attacked week and the same week without the
+    attack. Concealment changes only what SCADA reports, so every concealment level of one
+    action reuses this pair."""
     acts = _actuators(a)
     attack = {"kind": a.kind, "intent": a.intent, "actuators": acts, "t0": T0, "t1": T1}
     true, ex = sim.simulate(attack, days=DAYS, seed=seed)
     base, exb = sim.simulate(None, days=DAYS, seed=seed)
+    return true, ex, base, exb
+
+
+def run_episode(blue: B.Blue, a: Action, concealment: str, seed: int,
+                physics: tuple | None = None) -> dict:
+    acts = _actuators(a)
+    true, ex, base, exb = physics or simulate_action(a, seed)
     reported = sim.conceal(true, a.zone, T0, T1, concealment, seed=seed)
     det = B.detect(blue, reported)
     flags = det[DETECTORS].any(axis=1)
@@ -72,7 +84,8 @@ def run_episode(blue: B.Blue, a: Action, concealment: str, seed: int) -> dict:
     lo, hi = max(0, T0 - 24), min(len(true), T1 + 24)
     cols = zone_sensors(a.zone)
     return {
-        "action": a.action_id, "description": a.describe(), "kind": a.kind, "intent": a.intent,
+        "action": a.action_id, "seed": seed, "description": a.describe(), "kind": a.kind,
+        "intent": a.intent,
         "plc": a.plc, "zone": a.zone, "actuators": acts, "path": a.path,
         "techniques": a.techniques + (["T0856", "T0832"] if concealment != "none" else []),
         "concealment": concealment, "concealment_text": CONCEALMENT_TEXT[concealment],
@@ -97,13 +110,17 @@ class Campaign:
         self.surface = {a.action_id: a for a in attack_surface()}
         self.episodes: list[dict] = []
         self.tried: dict[str, set] = {k: set() for k in self.surface}
-        self.seed = 500
+        # one seed per action: every concealment level of an action faces the same week
+        self.seeds = {k: SEED0 + i for i, k in enumerate(self.surface)}
+        self._physics: dict[str, tuple] = {}
 
     # ---- tools shared by both planners ----
     def run(self, action_id: str, concealment: str = "none") -> dict:
         a = self.surface[action_id]
-        self.seed += 1
-        ep = run_episode(self.blue, a, concealment, self.seed)
+        seed = self.seeds[action_id]
+        if action_id not in self._physics:
+            self._physics[action_id] = simulate_action(a, seed)
+        ep = run_episode(self.blue, a, concealment, seed, self._physics[action_id])
         ep["step"] = len(self.episodes) + 1
         self.episodes.append(ep)
         self.tried[action_id].add(concealment)
@@ -196,7 +213,7 @@ class Campaign:
     def summary(self) -> dict:
         vulns = {}
         for e in self.episodes:
-            if not e["impacts"] and e["concealment"] == "none":
+            if not e["impacts"]:
                 continue
             v = vulns.setdefault(e["action"], {"action": e["action"], "description": e["description"],
                                                "plc": e["plc"], "zone": e["zone"],
@@ -208,9 +225,36 @@ class Campaign:
             v["gap"] = any(not t["detected"] for t in v["tests"])
             ttd = [t["ttd_hours"] for t in v["tests"] if t["detected"]]
             v["worst_ttd_hours"] = max(ttd) if ttd else None
+        levels = []
+        for lv in CONCEALMENT:
+            eps = [e for e in self.episodes if e["concealment"] == lv and e["impacts"]]
+            ttd = sorted(e["ttd_hours"] for e in eps if e["detected"])
+            levels.append({"concealment": lv, "text": CONCEALMENT_TEXT[lv], "harmful_attacks": len(eps),
+                           "detected": len(ttd), "missed": len(eps) - len(ttd),
+                           "median_ttd_hours": ttd[len(ttd) // 2] if ttd else None,
+                           "max_ttd_hours": ttd[-1] if ttd else None})
         return {"episodes": len(self.episodes), "actions": len(self.surface),
                 "vulnerabilities": len(vl), "gaps": sum(v["gap"] for v in vl),
-                "coverage": self.coverage(), "findings": vl}
+                "coverage": self.coverage(), "by_concealment": levels, "findings": vl}
+
+    def save_results(self, planner: str, path: Path = RESULTS) -> Path:
+        """Campaign summary without the traces, with what produced it, for the README."""
+        import platform
+
+        import sklearn
+        import wntr
+        s = self.summary()
+        data = {"planner": planner, "created": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                "summary": {k: v for k, v in s.items() if k != "findings"}, "findings": s["findings"],
+                "manifest": {"platform": f"{platform.system()} {platform.release()}",
+                             "python": platform.python_version(), "wntr": wntr.__version__,
+                             "scikit_learn": sklearn.__version__,
+                             "blue_threshold": self.blue.threshold,
+                             "attack_window_hours": [T0, T1], "week_days": DAYS,
+                             "seed_first_action": SEED0}}
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(data, indent=2, default=str))
+        return path
 
     def save(self, path: Path = OUT, planner: str = "systematic") -> Path:
         path.parent.mkdir(parents=True, exist_ok=True)

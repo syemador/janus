@@ -90,7 +90,7 @@ tr.now td{background:#fff}
 
   <aside class="side">
     <section class="panel">
-      <h2 id="tankTitle">Tank levels: real (bar) and what the operator sees (line)</h2>
+      <h2 id="tankTitle">Tank levels: actual (bar) and what the operator sees (line)</h2>
       <canvas id="tanks"></canvas>
     </section>
     <section class="panel">
@@ -234,7 +234,7 @@ function paintTrend(ep,h){
   for(let i=0;i<=h;i++) if(ep.trace.flag[i]){ rctx.fillStyle=K.alarm; rctx.fillRect(X(i),H-26,Math.max(2,(w-20)/n+.5),12); }
   rctx.fillStyle=K.muted; rctx.font="12px Barlow"; rctx.fillText("JANUS alarms",12,H-2);
   $("trendTitle").textContent=`Zone ${ep.zone}: ${n} hours around the attack (shaded)`;
-  $("tkey").innerHTML=`<span><i style="border-color:${K.ink}"></i>Real level ${key}</span>`+
+  $("tkey").innerHTML=`<span><i style="border-color:${K.ink}"></i>Actual level ${key}</span>`+
     (ep.concealment!=="none"?`<span><i style="border-color:${K.replay};border-top-style:dashed"></i>Level the operator sees</span>`:"")+
     `<span><i style="border-color:${K.alarm};border-top-width:6px"></i>JANUS alarm</span>`;
 }
