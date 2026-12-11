@@ -1,0 +1,13 @@
+{
+  "built_at": "2026-12-11T14:57:50",
+  "seconds": 68.5,
+  "python": "3.13.18",
+  "inputs": {
+    "BATADAL_dataset03.csv": "8ca6cb851242254d",
+    "BATADAL_dataset04.csv": "4746beab2cfcdb5e",
+    "BATADAL_test_dataset.csv": "184dfc1581df5219",
+    "CTOWN.INP": "9198b0bb43f551b2",
+    "IanArffDataset.arff": "970a7bcd3949d09a",
+    "gas_final.arff": "bfe14cf8656f58e7"
+  }
+}
