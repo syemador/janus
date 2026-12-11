@@ -4,6 +4,8 @@ JANUS detects attacks on industrial control systems in two layers, the network t
 
 The name comes from the Roman god with two faces: JANUS watches the network and the process at the same time.
 
+JANUS was built for the 2026 OT Hackathon, taking place December 11-14, 2026, at McGill University in Montréal.
+
 The full design connects to Malcolm as the capture-and-search layer and to ZenithVector as the vector store for telemetry, logs and documents. In the current build, a local SQLite evidence store stands in for both services behind the same read-only tool interface, so the agents do not change when the services are connected.
 
 ## What runs today
