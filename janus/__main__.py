@@ -1,11 +1,11 @@
 """Command line.
 
-  python -m otsentry build                       fit detectors, fill the evidence store, write metrics
-  python -m otsentry incidents [--dataset D]     list ranked incidents
-  python -m otsentry investigate INCIDENT_ID     run triage, investigation and explanation
-  python -m otsentry eval-agents                 run the agents on every BATADAL test attack
-  python -m otsentry pcap BASELINE.pcap SUSPECT.pcap   Modbus/TCP detection on captures
-  python -m otsentry models --role ROLE          list model IDs the role's endpoint serves
+  python -m janus build                       fit detectors, fill the evidence store, write metrics
+  python -m janus incidents [--dataset D]     list ranked incidents
+  python -m janus investigate INCIDENT_ID     run triage, investigation and explanation
+  python -m janus eval-agents                 run the agents on every BATADAL test attack
+  python -m janus pcap BASELINE.pcap SUSPECT.pcap   Modbus/TCP detection on captures
+  python -m janus models --role ROLE          list model IDs the role's endpoint serves
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(prog="otsentry")
+    p = argparse.ArgumentParser(prog="janus")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("build")
     q = sub.add_parser("incidents")

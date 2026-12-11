@@ -4,7 +4,7 @@ Date: 2026-12-11
 Event: 2026 OT Hackathon, McGill (Dec 11 to 14), Track 1
 Repository: hackathon GitHub organization
 
-Status (Dec 11): built without Malcolm and ZenithVector for now. A local SQLite evidence store (`otsentry/store.py`) holds the records, alerts and incidents behind the same read-only agent tools, and nearest-neighbor search over the baseline year stands in for ZenithVector similarity search. The public captures are handled by the Modbus/TCP pcap detector (`otsentry/detect/modbus_pcap.py`). HAI is not wired in yet.
+Status (Dec 11): built without Malcolm and ZenithVector for now. A local SQLite evidence store (`janus/store.py`) holds the records, alerts and incidents behind the same read-only agent tools, and nearest-neighbor search over the baseline year stands in for ZenithVector similarity search. The public captures are handled by the Modbus/TCP pcap detector (`janus/detect/modbus_pcap.py`). HAI is not wired in yet.
 
 ## 1. Intent
 

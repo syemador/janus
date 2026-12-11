@@ -1,6 +1,8 @@
-# OTSentry
+# JANUS
 
-OTSentry detects attacks on industrial control systems in two layers, the network traffic between controllers and supervisory hosts and the physical process values the controllers report (pressure, flow, tank level), and hands every incident to AI agents that triage it, investigate it through evidence pivots, and explain it to the operator with every claim tied to a record.
+JANUS detects attacks on industrial control systems in two layers, the network traffic between controllers and supervisory hosts and the physical process values the controllers report (pressure, flow, tank level), and hands every incident to AI agents that triage it, investigate it through evidence pivots, and explain it to the operator with every claim tied to a record.
+
+The name comes from the Roman god with two faces: JANUS watches the network and the process at the same time.
 
 The full design connects to Malcolm as the capture-and-search layer and to ZenithVector as the vector store for telemetry, logs and documents. In the current build, a local SQLite evidence store stands in for both services behind the same read-only tool interface, so the agents do not change when the services are connected.
 
@@ -16,7 +18,7 @@ The full design connects to Malcolm as the capture-and-search layer and to Zenit
 
 ## Results
 
-Computed once by `python -m otsentry build` into `eval/results/metrics.json`.
+Computed once by `python -m janus build` into `eval/results/metrics.json`.
 
 BATADAL, scored with the competition metric S (0.5 time-to-detection, 0.5 classification). Detector settings were tuned on training set 2; the test set was scored once.
 
@@ -43,7 +45,7 @@ With either layer flagging, the held-out binary detection reaches recall 0.625 a
 
 ## Agents
 
-Each agent reads evidence only through the tools in `otsentry/agents/tools.py`:
+Each agent reads evidence only through the tools in `janus/agents/tools.py`:
 
 - `get_incident`, `get_alert` and `get_records` read the incident, its alerts and the evidence records they cite.
 - `telemetry_window` returns the readings around an incident.
@@ -61,13 +63,13 @@ Every claim in an agent's answer must cite record, alert or incident IDs. A vali
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 scripts/fetch_data.sh
-python -m otsentry build                      # detectors, evidence store, metrics
-python -m otsentry incidents --dataset batadal:test
+python -m janus build                      # detectors, evidence store, metrics
+python -m janus incidents --dataset batadal:test
 export OPENAI_API_KEY=...                     # or point config.yaml at a DGX Spark endpoint
-python -m otsentry models --role investigate  # check which model IDs the endpoint serves
-python -m otsentry investigate <INCIDENT_ID>  # report printed and saved to demo/reports/
-python -m otsentry eval-agents                # agents on all seven BATADAL test attacks
-python -m otsentry pcap baseline.pcap suspect.pcap
+python -m janus models --role investigate  # check which model IDs the endpoint serves
+python -m janus investigate <INCIDENT_ID>  # report printed and saved to demo/reports/
+python -m janus eval-agents                # agents on all seven BATADAL test attacks
+python -m janus pcap baseline.pcap suspect.pcap
 pytest -q
 ```
 
@@ -76,12 +78,12 @@ pytest -q
 ## Layout
 
 ```
-otsentry/data/        dataset loaders and BATADAL attack windows
-otsentry/assets.py    C-Town zones and controller rules from CTOWN.INP
-otsentry/detect/      process, gas pipeline and Modbus/TCP detectors
-otsentry/fusion.py    alerts to incidents
-otsentry/store.py     evidence store (stands in for Malcolm and ZenithVector)
-otsentry/agents/      tools, prompts, routing, citation validator, agent loop
+janus/data/        dataset loaders and BATADAL attack windows
+janus/assets.py    C-Town zones and controller rules from CTOWN.INP
+janus/detect/      process, gas pipeline and Modbus/TCP detectors
+janus/fusion.py    alerts to incidents
+janus/store.py     evidence store (stands in for Malcolm and ZenithVector)
+janus/agents/      tools, prompts, routing, citation validator, agent loop
 eval/results/         stored metrics and build manifest
 docs/design/          design document
 ```

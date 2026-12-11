@@ -4,12 +4,12 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 
-from otsentry import fusion
-from otsentry.agents.llm import RoleConfig
-from otsentry.agents.runner import investigate_incident, to_markdown
-from otsentry.metrics import batadal_score
-from otsentry.schema import Alert
-from otsentry.store import EvidenceStore
+from janus import fusion
+from janus.agents.llm import RoleConfig
+from janus.agents.runner import investigate_incident, to_markdown
+from janus.metrics import batadal_score
+from janus.schema import Alert
+from janus.store import EvidenceStore
 
 
 def test_batadal_score_perfect_and_missed():
@@ -41,7 +41,7 @@ def test_fusion_joins_layers_and_splits_on_gap():
 def test_modbus_pcap_rules(tmp_path):
     from scapy.all import IP, TCP, Raw, wrpcap
 
-    from otsentry.detect.modbus_pcap import Baseline, detect, parse_pcap
+    from janus.detect.modbus_pcap import Baseline, detect, parse_pcap
 
     def pkt(src, dst, fc, t, tid, sport=40000, data=b"\x00\x01\x00\x02"):
         pdu = bytes([fc]) + data

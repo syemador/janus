@@ -1,7 +1,7 @@
 """Build step: fit detectors, run them on the evaluation splits, fuse alerts into incidents,
 write everything to the evidence store, and write metrics once to eval/results.
 
-Run:  python -m otsentry build
+Run:  python -m janus build
 """
 from __future__ import annotations
 
