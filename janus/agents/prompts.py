@@ -25,8 +25,17 @@ Role: INVESTIGATION. Work out what happened. Pivot through the evidence:
 - read the alerts and the telemetry around the incident, including hours before it starts;
 - compare readings with normal operation (baseline_profile, nearest_baseline_states);
 - check the controller logic for affected pumps and valves (control_logic);
+- check whether the station's discharge pressure follows the reported pump state
+  (pump_pressure_agreement);
 - look for related alerts on other assets in the same window (concurrent_alerts);
 - for the gas pipeline, compare the network-layer and process-layer classifications.
+Attackers in these plants hide their actions by replaying old readings, so concealed
+signals look normal and the one signal that deviates may be the only honest witness.
+When one signal disagrees with the rest, test both explanations before choosing:
+(a) the deviating signal is spoofed; (b) the normal-looking signals are replayed and the
+deviating signal reports the real process. Pressure sensors downstream of a pump are
+separate devices from the pump's status report, so a pressure that stops following the
+reported pump state is evidence that the reported state is false.
 Record each pivot: the question, the tool you used, what you found.
 Return:
 {"hypothesis": "one sentence: what the attacker did and to which asset",
@@ -55,6 +64,7 @@ ROLE_TOOLS = {
     "triage": ["get_incident", "get_alert", "concurrent_alerts", "plant_context"],
     "investigate": ["get_incident", "get_alert", "get_records", "telemetry_window",
                     "concurrent_alerts", "baseline_profile", "nearest_baseline_states",
-                    "control_logic", "plant_context", "lookup_techniques"],
+                    "control_logic", "pump_pressure_agreement", "plant_context",
+                    "lookup_techniques"],
     "explain": ["get_incident", "get_records", "lookup_techniques", "plant_context"],
 }

@@ -54,6 +54,7 @@ Each agent reads evidence only through the tools in `janus/agents/tools.py`:
 - `concurrent_alerts` lists alerts on other assets in the same window.
 - `baseline_profile` and `nearest_baseline_states` compare a reading with the attack-free baseline year.
 - `control_logic` returns a pump's or valve's switching rule from CTOWN.INP.
+- `pump_pressure_agreement` checks whether a station's discharge pressure still follows its reported pump state. The pressure sensor is a separate device, so it shows the real pump state when the status readings are replayed.
 - `plant_context` describes the plant.
 - `lookup_techniques` maps a finding to MITRE ATT&CK for ICS.
 

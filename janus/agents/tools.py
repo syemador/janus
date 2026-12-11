@@ -103,6 +103,43 @@ class Toolbox:
                 "largest_differences_std_units": {c: round(float(v), 2)
                                                   for c, v in diff.head(5).items()}}
 
+    def pump_pressure_agreement(self, dataset: str, zone: str, t_start: str, t_end: str) -> dict:
+        """Check whether a station's discharge pressure follows its reported pump or valve state.
+
+        Pressure is measured downstream of the station by a separate sensor, so it witnesses
+        the real pump state. In the baseline year the two move together; when they stop
+        agreeing, either the pressure reading or the reported pump state is false."""
+        spec = assets.ZONES.get(zone)
+        if not spec or not spec["actuators"] or len(spec["pressures"]) < 2:
+            return {"error": f"zone {zone} has no station with a discharge pressure sensor"}
+        p = spec["pressures"][1]  # discharge side, from the pump node order in CTOWN.INP
+        acts = [f"S_{a}" for a in spec["actuators"]]
+        b = self._baseline
+        on_b = b[acts].astype(float).sum(axis=1)
+        pb = b[p].astype(float)
+        mid = (pb[on_b > 0].median() + pb[on_b == 0].median()) / 2
+        rows = self.store.records_between(dataset, t_start, t_end, limit=5000)
+        if not rows:
+            return {"error": "no records in window"}
+        w = pd.DataFrame(rows)
+        on_w = w[acts].astype(float).sum(axis=1)
+        pw = w[p].astype(float)
+
+        def corr(x, y):
+            return None if x.std() == 0 or y.std() == 0 else round(float(np.corrcoef(x, y)[0, 1]), 2)
+        off_high = w[(on_w == 0) & (pw > mid)]
+        on_low = w[(on_w > 0) & (pw < mid)]
+        return {
+            "zone": zone, "discharge_pressure": p, "reported_states": acts,
+            "pressure_midpoint_on_vs_off": round(float(mid), 2),
+            "baseline_correlation": corr(on_b, pb), "window_correlation": corr(on_w, pw),
+            "hours_in_window": len(w),
+            "hours_reported_off_but_pressure_high": len(off_high),
+            "hours_reported_on_but_pressure_low": len(on_low),
+            "examples": [{"id": r["id"], p: r[p], **{a: r[a] for a in acts}}
+                         for _, r in pd.concat([off_high, on_low]).head(6).iterrows()],
+        }
+
     def control_logic(self, actuator: str) -> dict:
         if actuator in assets.CONTROL_RULES:
             tank, lo, hi = assets.CONTROL_RULES[actuator]
@@ -177,6 +214,12 @@ SCHEMAS = {
         "nearest_baseline_states",
         "Closest normal hours to a BATADAL hour and how unusual it is versus normal operation.",
         {"record_id": _S, "k": {"type": "integer"}}, ["record_id"]),
+    "pump_pressure_agreement": _fn(
+        "pump_pressure_agreement",
+        "Check whether a BATADAL station's discharge pressure follows its reported pump or "
+        "valve state in a window, compared with the baseline year. Zones: T1, T2, T3, T4, T5, T7.",
+        {"dataset": _S, "zone": _S, "t_start": _S, "t_end": _S},
+        ["dataset", "zone", "t_start", "t_end"]),
     "control_logic": _fn("control_logic",
                          "Controller rule for a BATADAL pump or valve (e.g. PU4, V2).",
                          {"actuator": _S}, ["actuator"]),
