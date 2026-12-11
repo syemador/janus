@@ -5,6 +5,7 @@
   python -m janus investigate INCIDENT_ID     run triage, investigation and explanation
   python -m janus eval-agents                 run the agents on every BATADAL test attack
   python -m janus pcap BASELINE.pcap SUSPECT.pcap   Modbus/TCP detection on captures
+  python -m janus demo                        write the live attack view to demo/janus_live.html
   python -m janus models --role ROLE          list model IDs the role's endpoint serves
 """
 from __future__ import annotations
@@ -30,6 +31,7 @@ def main(argv=None):
     q = sub.add_parser("pcap")
     q.add_argument("baseline")
     q.add_argument("suspect")
+    sub.add_parser("demo")
     q = sub.add_parser("models")
     q.add_argument("--role", default="triage")
     a = p.parse_args(argv)
@@ -77,6 +79,10 @@ def main(argv=None):
         recs = parse_pcap(a.suspect)
         for al in detect(recs, base, Path(a.suspect).stem):
             print(f"[{al.detector}] {al.asset} {al.t_start}..{al.t_end} score={al.score}: {al.detail}")
+
+    elif a.cmd == "demo":
+        from .demo import export
+        print(f"live view written to {export()}; open it in a browser")
 
     elif a.cmd == "models":
         from .agents.llm import client_for, load_roles

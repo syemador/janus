@@ -18,6 +18,19 @@ The full design connects to Malcolm as the capture-and-search layer and to Zenit
 | Fusion | all | alerts on the same asset and overlapping time join one incident; cross-layer incidents rank higher |
 | Agents | all | triage, investigation, explanation; any OpenAI-compatible endpoint (OpenAI API or a local model on a DGX Spark) |
 
+## Live attack view
+
+`python -m janus demo` writes `demo/janus_live.html`, a single page that replays the BATADAL test set hour by hour. Open it in any browser; it needs no server.
+
+- The C-Town schematic, drawn from CTOWN.INP, rings a zone in red when JANUS raises an alarm there and in dashed amber while an attack runs undetected. Pumps, tanks and pressure sensors turn violet while the attacker replays their readings.
+- The compromise graph shows each attack's path from the attacker through the controller it took over to the pumps and tank it drives, the replayed readings that reach the operator's HMI, and the point at which JANUS detected it.
+- The zone trend plots the tank level, the pumps' reported state and the discharge pressure, so the disagreement between replayed readings and the pressure sensor is visible as it happens.
+- The alarm feed lists the alerts as they open, and the incident panel shows the agents' finding once an investigation has run.
+
+"Show what the attacker did" switches the published ground truth on and off, so the same replay can show the operator's view and the attacker's view.
+
+![JANUS live view during attack 8](docs/live-view.png)
+
 ## Results
 
 Computed once by `python -m janus build` into `eval/results/metrics.json`.
@@ -73,6 +86,7 @@ python -m janus models --role investigate  # check which model IDs the endpoint 
 python -m janus investigate <INCIDENT_ID>  # report printed and saved to demo/reports/
 python -m janus eval-agents                # agents on all seven BATADAL test attacks
 python -m janus pcap baseline.pcap suspect.pcap
+python -m janus demo                          # live attack view in demo/janus_live.html
 pytest -q
 ```
 

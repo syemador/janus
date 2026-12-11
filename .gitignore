@@ -6,3 +6,4 @@ data/raw/
 data/processed/
 demo/reports/
 .env
+demo/janus_live.html
