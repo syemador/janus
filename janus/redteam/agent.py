@@ -81,6 +81,8 @@ def run_episode(blue: B.Blue, a: Action, concealment: str, seed: int,
     win = flags.iloc[T0:T1 + 12]
     first = int(np.argmax(win.values)) if win.any() else None
     impacts = _impact(true, ex, base, exb, a, acts)
+    # how firmly JANUS sees the attack: highest smoothed score during the attack over the threshold
+    peak = float(det["score"].iloc[T0:T1].max()) / blue.threshold
     lo, hi = max(0, T0 - 24), min(len(true), T1 + 24)
     cols = zone_sensors(a.zone)
     return {
@@ -92,6 +94,7 @@ def run_episode(blue: B.Blue, a: Action, concealment: str, seed: int,
         # an alarm that first fires after the attack window closed did not stop the attack
         "impacts": impacts, "detected": first is not None and first < T1 - T0, "ttd_hours": first,
         "detected_after_end": first is not None and first >= T1 - T0,
+        "peak_over_threshold": round(peak, 3),
         "detectors": [d for d in DETECTORS if det[d].iloc[T0:T1 + 12].any()],
         "top_sensors": det["top"].iloc[T0 + (first or 0)] if first is not None else [],
         "window": [T0, T1], "trace_start": lo,
@@ -229,10 +232,13 @@ class Campaign:
         for lv in CONCEALMENT:
             eps = [e for e in self.episodes if e["concealment"] == lv and e["impacts"]]
             ttd = sorted(e["ttd_hours"] for e in eps if e["detected"])
+            peaks = sorted(e["peak_over_threshold"] for e in eps if "peak_over_threshold" in e)
             levels.append({"concealment": lv, "text": CONCEALMENT_TEXT[lv], "harmful_attacks": len(eps),
                            "detected": len(ttd), "missed": len(eps) - len(ttd),
                            "median_ttd_hours": ttd[len(ttd) // 2] if ttd else None,
-                           "max_ttd_hours": ttd[-1] if ttd else None})
+                           "max_ttd_hours": ttd[-1] if ttd else None,
+                           "peak_over_threshold": {"min": peaks[0], "median": peaks[len(peaks) // 2],
+                                                   "max": peaks[-1]} if peaks else None})
         return {"episodes": len(self.episodes), "actions": len(self.surface),
                 "vulnerabilities": len(vl), "gaps": sum(v["gap"] for v in vl),
                 "coverage": self.coverage(), "by_concealment": levels, "findings": vl}

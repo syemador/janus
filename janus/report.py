@@ -106,10 +106,26 @@ def redteam() -> str:
     if missed:
         out += (f"\nJANUS missed {len(missed)} harmful actions under some concealment: "
                 f"{', '.join(f'`{m}`' for m in missed)}.\n")
+    levels = {lv["concealment"]: lv for lv in s["by_concealment"]}
+    plant = levels.get("replay_plant", {}).get("peak_over_threshold")
+    others = [lv["peak_over_threshold"]["median"] for k, lv in levels.items()
+              if k != "replay_plant" and lv.get("peak_over_threshold")]
+    if plant and others:
+        out += ("\nThe highest anomaly score during each attack, divided by the alarm threshold, shows "
+                "how firmly JANUS sees the attack. Under plant-wide replay the ratio runs from "
+                f"{plant['min']:.2f} to {plant['max']:.2f} (median {plant['median']:.2f}); under the other "
+                f"levels its median runs from {min(others):.1f} to {max(others):.1f}.")
+        if plant["max"] < 1.5:
+            out += (" Plant-wide replays sit at the threshold, so whether each one lands in the detected "
+                    "or the missed column turns on small numerical differences, and another machine "
+                    "splits that row differently. Process data alone does not reliably catch "
+                    "plant-wide replay.")
+        out += "\n"
     out += (f"\nMeasured on {man['platform']} with Python {man['python']}, WNTR {man['wntr']} and "
             f"scikit-learn {man['scikit_learn']}; the blue team's alarm threshold was "
-            f"{man['blue_threshold']}. Hydraulic and model numerics differ slightly between "
-            "platforms, so another machine can move a few borderline attacks between rows.")
+            f"{man['blue_threshold']}. Hydraulic and gradient-boosting numerics differ slightly between "
+            "platforms, which moves attacks whose peak score sits near the threshold between the "
+            "detected and missed columns.")
     return out
 
 
