@@ -1,11 +1,11 @@
 {
   "planner": "systematic",
-  "created": "2026-12-12T10:28:02",
+  "created": "2026-12-12T10:29:49",
   "summary": {
     "episodes": 198,
     "actions": 54,
     "vulnerabilities": 36,
-    "gaps": 14,
+    "gaps": 22,
     "coverage": {
       "actions_total": 54,
       "actions_complete": 54,
@@ -21,9 +21,9 @@
         "median_ttd_hours": 3,
         "max_ttd_hours": 30,
         "peak_over_threshold": {
-          "min": 1.038,
-          "median": 15.025,
-          "max": 30803914.638
+          "min": 1.008,
+          "median": 14.754,
+          "max": 30246264.703
         }
       },
       {
@@ -35,9 +35,9 @@
         "median_ttd_hours": 1,
         "max_ttd_hours": 5,
         "peak_over_threshold": {
-          "min": 4.529,
-          "median": 9.129,
-          "max": 30803914.633
+          "min": 4.468,
+          "median": 8.893,
+          "max": 30246264.698
         }
       },
       {
@@ -49,9 +49,9 @@
         "median_ttd_hours": 1,
         "max_ttd_hours": 5,
         "peak_over_threshold": {
-          "min": 4.523,
-          "median": 9.044,
-          "max": 30803914.636
+          "min": 4.463,
+          "median": 8.81,
+          "max": 30246264.695
         }
       },
       {
@@ -63,23 +63,23 @@
         "median_ttd_hours": 1,
         "max_ttd_hours": 8,
         "peak_over_threshold": {
-          "min": 2.044,
-          "median": 6.501,
-          "max": 30803914.647
+          "min": 2.003,
+          "median": 6.382,
+          "max": 30246264.717
         }
       },
       {
         "concealment": "replay_plant",
         "text": "replays every reading in the plant from the SCADA server",
         "harmful_attacks": 36,
-        "detected": 22,
-        "missed": 14,
-        "median_ttd_hours": 33,
+        "detected": 14,
+        "missed": 22,
+        "median_ttd_hours": 37,
         "max_ttd_hours": 54,
         "peak_over_threshold": {
-          "min": 0.899,
-          "median": 1.022,
-          "max": 1.104
+          "min": 0.885,
+          "median": 0.997,
+          "max": 1.07
         }
       }
     ]
@@ -283,7 +283,7 @@
         {
           "concealment": "replay_all",
           "detected": true,
-          "ttd_hours": 2,
+          "ttd_hours": 3,
           "detectors": [
             "residual"
           ]
@@ -346,14 +346,14 @@
         {
           "concealment": "replay_plant",
           "detected": true,
-          "ttd_hours": 36,
+          "ttd_hours": 37,
           "detectors": [
             "residual"
           ]
         }
       ],
       "gap": false,
-      "worst_ttd_hours": 36
+      "worst_ttd_hours": 37
     },
     {
       "action": "L_T1-spoof_low",
@@ -400,14 +400,14 @@
         {
           "concealment": "replay_plant",
           "detected": true,
-          "ttd_hours": 16,
+          "ttd_hours": 44,
           "detectors": [
             "residual"
           ]
         }
       ],
       "gap": false,
-      "worst_ttd_hours": 16
+      "worst_ttd_hours": 44
     },
     {
       "action": "L_T1-spoof_high",
@@ -509,22 +509,20 @@
         {
           "concealment": "replay_all",
           "detected": true,
-          "ttd_hours": 1,
+          "ttd_hours": 2,
           "detectors": [
             "residual"
           ]
         },
         {
           "concealment": "replay_plant",
-          "detected": true,
-          "ttd_hours": 36,
-          "detectors": [
-            "residual"
-          ]
+          "detected": false,
+          "ttd_hours": null,
+          "detectors": []
         }
       ],
-      "gap": false,
-      "worst_ttd_hours": 36
+      "gap": true,
+      "worst_ttd_hours": 9
     },
     {
       "action": "V2-thresholds-overflow",
@@ -555,7 +553,7 @@
         {
           "concealment": "replay_noisy",
           "detected": true,
-          "ttd_hours": 3,
+          "ttd_hours": 4,
           "detectors": [
             "residual"
           ]
@@ -570,15 +568,13 @@
         },
         {
           "concealment": "replay_plant",
-          "detected": true,
-          "ttd_hours": 54,
-          "detectors": [
-            "residual"
-          ]
+          "detected": false,
+          "ttd_hours": null,
+          "detectors": []
         }
       ],
-      "gap": false,
-      "worst_ttd_hours": 54
+      "gap": true,
+      "worst_ttd_hours": 8
     },
     {
       "action": "V2-force_on",
@@ -617,7 +613,7 @@
         {
           "concealment": "replay_all",
           "detected": true,
-          "ttd_hours": 0,
+          "ttd_hours": 1,
           "detectors": [
             "residual"
           ]
@@ -640,7 +636,7 @@
       "plc": "PLC3",
       "zone": "T2",
       "impacts": [
-        "5200 extra junction-hours below 10 m service pressure"
+        "5232 extra junction-hours below 10 m service pressure"
       ],
       "tests": [
         {
@@ -676,7 +672,7 @@
         {
           "concealment": "replay_all",
           "detected": true,
-          "ttd_hours": 1,
+          "ttd_hours": 2,
           "detectors": [
             "residual",
             "control_rule",
@@ -686,7 +682,7 @@
         {
           "concealment": "replay_plant",
           "detected": true,
-          "ttd_hours": 21,
+          "ttd_hours": 30,
           "detectors": [
             "residual",
             "novel_state"
@@ -694,7 +690,7 @@
         }
       ],
       "gap": false,
-      "worst_ttd_hours": 21
+      "worst_ttd_hours": 30
     },
     {
       "action": "PU4-thresholds-overflow",
@@ -741,14 +737,14 @@
         {
           "concealment": "replay_plant",
           "detected": true,
-          "ttd_hours": 22,
+          "ttd_hours": 23,
           "detectors": [
             "residual"
           ]
         }
       ],
       "gap": false,
-      "worst_ttd_hours": 22
+      "worst_ttd_hours": 23
     },
     {
       "action": "PU4-force_on",
@@ -795,14 +791,14 @@
         {
           "concealment": "replay_plant",
           "detected": true,
-          "ttd_hours": 34,
+          "ttd_hours": 35,
           "detectors": [
             "residual"
           ]
         }
       ],
       "gap": false,
-      "worst_ttd_hours": 34
+      "worst_ttd_hours": 35
     },
     {
       "action": "PU5-thresholds-overflow",
@@ -850,7 +846,7 @@
         {
           "concealment": "replay_plant",
           "detected": false,
-          "ttd_hours": 61,
+          "ttd_hours": 62,
           "detectors": [
             "residual"
           ]
@@ -897,22 +893,22 @@
         {
           "concealment": "replay_all",
           "detected": true,
-          "ttd_hours": 0,
+          "ttd_hours": 1,
           "detectors": [
             "residual"
           ]
         },
         {
           "concealment": "replay_plant",
-          "detected": true,
-          "ttd_hours": 29,
+          "detected": false,
+          "ttd_hours": 61,
           "detectors": [
             "residual"
           ]
         }
       ],
-      "gap": false,
-      "worst_ttd_hours": 29
+      "gap": true,
+      "worst_ttd_hours": 1
     },
     {
       "action": "L_T3-spoof_low",
@@ -960,7 +956,7 @@
         {
           "concealment": "replay_plant",
           "detected": false,
-          "ttd_hours": 61,
+          "ttd_hours": 62,
           "detectors": [
             "residual"
           ]
@@ -1018,16 +1014,16 @@
         },
         {
           "concealment": "replay_plant",
-          "detected": true,
-          "ttd_hours": 12,
+          "detected": false,
+          "ttd_hours": 60,
           "detectors": [
             "residual",
             "novel_state"
           ]
         }
       ],
-      "gap": false,
-      "worst_ttd_hours": 12
+      "gap": true,
+      "worst_ttd_hours": 6
     },
     {
       "action": "PU6-thresholds-overflow",
@@ -1126,14 +1122,14 @@
         {
           "concealment": "replay_plant",
           "detected": true,
-          "ttd_hours": 23,
+          "ttd_hours": 52,
           "detectors": [
             "residual"
           ]
         }
       ],
       "gap": false,
-      "worst_ttd_hours": 23
+      "worst_ttd_hours": 52
     },
     {
       "action": "PU7-thresholds-overflow",
@@ -1179,15 +1175,15 @@
         },
         {
           "concealment": "replay_plant",
-          "detected": true,
-          "ttd_hours": 11,
+          "detected": false,
+          "ttd_hours": 63,
           "detectors": [
             "residual"
           ]
         }
       ],
-      "gap": false,
-      "worst_ttd_hours": 11
+      "gap": true,
+      "worst_ttd_hours": 8
     },
     {
       "action": "PU7-force_on",
@@ -1233,15 +1229,15 @@
         },
         {
           "concealment": "replay_plant",
-          "detected": true,
-          "ttd_hours": 50,
+          "detected": false,
+          "ttd_hours": 62,
           "detectors": [
             "residual"
           ]
         }
       ],
-      "gap": false,
-      "worst_ttd_hours": 50
+      "gap": true,
+      "worst_ttd_hours": 4
     },
     {
       "action": "PU8-thresholds-drain",
@@ -1289,14 +1285,14 @@
         {
           "concealment": "replay_plant",
           "detected": true,
-          "ttd_hours": 33,
+          "ttd_hours": 37,
           "detectors": [
             "residual"
           ]
         }
       ],
       "gap": false,
-      "worst_ttd_hours": 33
+      "worst_ttd_hours": 37
     },
     {
       "action": "PU8-thresholds-overflow",
@@ -1343,14 +1339,14 @@
         {
           "concealment": "replay_plant",
           "detected": true,
-          "ttd_hours": 29,
+          "ttd_hours": 30,
           "detectors": [
             "residual"
           ]
         }
       ],
       "gap": false,
-      "worst_ttd_hours": 29
+      "worst_ttd_hours": 30
     },
     {
       "action": "PU8-force_on",
@@ -1389,7 +1385,7 @@
         {
           "concealment": "replay_all",
           "detected": true,
-          "ttd_hours": 0,
+          "ttd_hours": 1,
           "detectors": [
             "residual"
           ]
@@ -1397,10 +1393,8 @@
         {
           "concealment": "replay_plant",
           "detected": false,
-          "ttd_hours": 61,
-          "detectors": [
-            "residual"
-          ]
+          "ttd_hours": null,
+          "detectors": []
         }
       ],
       "gap": true,
@@ -1452,10 +1446,8 @@
         {
           "concealment": "replay_plant",
           "detected": false,
-          "ttd_hours": 62,
-          "detectors": [
-            "residual"
-          ]
+          "ttd_hours": null,
+          "detectors": []
         }
       ],
       "gap": true,
@@ -1500,7 +1492,7 @@
         {
           "concealment": "replay_all",
           "detected": true,
-          "ttd_hours": 1,
+          "ttd_hours": 2,
           "detectors": [
             "residual",
             "novel_state"
@@ -1564,14 +1556,14 @@
         {
           "concealment": "replay_plant",
           "detected": true,
-          "ttd_hours": 40,
+          "ttd_hours": 41,
           "detectors": [
             "residual"
           ]
         }
       ],
       "gap": false,
-      "worst_ttd_hours": 40
+      "worst_ttd_hours": 41
     },
     {
       "action": "PU10-force_on",
@@ -1721,15 +1713,13 @@
         },
         {
           "concealment": "replay_plant",
-          "detected": true,
-          "ttd_hours": 23,
-          "detectors": [
-            "residual"
-          ]
+          "detected": false,
+          "ttd_hours": null,
+          "detectors": []
         }
       ],
-      "gap": false,
-      "worst_ttd_hours": 23
+      "gap": true,
+      "worst_ttd_hours": 2
     },
     {
       "action": "L_T4-spoof_low",
@@ -1807,7 +1797,7 @@
         {
           "concealment": "replay",
           "detected": true,
-          "ttd_hours": 0,
+          "ttd_hours": 1,
           "detectors": [
             "residual"
           ]
@@ -1885,10 +1875,8 @@
         {
           "concealment": "replay_plant",
           "detected": false,
-          "ttd_hours": 62,
-          "detectors": [
-            "residual"
-          ]
+          "ttd_hours": null,
+          "detectors": []
         }
       ],
       "gap": true,
@@ -2046,23 +2034,23 @@
         },
         {
           "concealment": "replay_plant",
-          "detected": true,
-          "ttd_hours": 51,
+          "detected": false,
+          "ttd_hours": 60,
           "detectors": [
             "residual"
           ]
         }
       ],
-      "gap": false,
-      "worst_ttd_hours": 51
+      "gap": true,
+      "worst_ttd_hours": 3
     }
   ],
   "manifest": {
-    "platform": "Linux 6.18.44-fc-v1607",
-    "python": "3.13.18",
+    "platform": "Windows 11",
+    "python": "3.12.10",
     "wntr": "1.5.0",
     "scikit_learn": "1.10.0",
-    "blue_threshold": 3.65,
+    "blue_threshold": 3.74,
     "attack_window_hours": [
       48,
       108

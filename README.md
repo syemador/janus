@@ -316,6 +316,16 @@ The two layers catch different attack classes: the network fields expose reconna
 
 <!-- janus:agents -->
 Over the 7 BATADAL test attacks, the investigation agent named an asset the attack touched in 100% of cases, and 100% of the 125 claims across all three agents cited evidence that exists in the store.
+
+| Attack | Incident | Assets the agent named | Assets the attack touched |
+|---|---|---|---|
+| 8 | `I-feee54560f` | PU4, T3 | PU4, PU5, T3 |
+| 9 | `I-a87f7eae69` | T2, V2 | T2, V2 |
+| 10 | `I-46b9cd0365` | PU2, PU3, T1 | PU1, PU2, PU3, T1 |
+| 11 | `I-3df7df2200` | PU1, PU2, PU3, T1 | PU1, PU2, PU3, T1 |
+| 12 | `I-0b8633097c` | T2, V2 | T2, V2 |
+| 13 | `I-f9b4999159` | PU10, PU11, T5, T7 | PU10, PU11, T7 |
+| 14 | `I-304ac0cc61` | PU6, PU7, T4 | PU6, PU7, T4, T6 |
 <!-- /janus:agents -->
 
 ### Red-team campaign
@@ -329,13 +339,13 @@ The systematic planner ran 198 attacks and completed 54 of 54 actions on the att
 | Replay of the zone's level and pump readings | 36 | 36 | 0 | 1 |
 | Same replay with added noise | 36 | 36 | 0 | 1 |
 | Replay of every reading in the zone, pressures included | 36 | 36 | 0 | 1 |
-| Replay of every reading in the plant from the SCADA server | 36 | 22 | 14 | 33 |
+| Replay of every reading in the plant from the SCADA server | 36 | 14 | 22 | 37 |
 
-JANUS missed 14 harmful actions under some concealment: `PU1-force_off`, `PU2-thresholds-drain`, `L_T1-spoof_high`, `PU5-thresholds-overflow`, `L_T3-spoof_low`, `PU6-thresholds-overflow`, `PU8-force_on`, `PU8-force_off`, `PU10-force_on`, `PU11-thresholds-overflow`, `L_T4-spoof_low`, `L_T4-spoof_high`, `L_T5-spoof_low`, `L_T7-spoof_low`.
+JANUS missed 22 harmful actions under some concealment: `PU1-force_off`, `PU2-thresholds-drain`, `L_T1-spoof_high`, `V2-thresholds-drain`, `V2-thresholds-overflow`, `PU5-thresholds-overflow`, `PU5-force_on`, `L_T3-spoof_low`, `L_T3-spoof_high`, `PU6-thresholds-overflow`, `PU7-thresholds-overflow`, `PU7-force_on`, `PU8-force_on`, `PU8-force_off`, `PU10-force_on`, `PU11-thresholds-overflow`, `PU11-force_on`, `L_T4-spoof_low`, `L_T4-spoof_high`, `L_T5-spoof_low`, `L_T7-spoof_low`, `L_T7-spoof_high`.
 
-The highest anomaly score during each attack, divided by the alarm threshold, shows how firmly JANUS sees the attack. Under plant-wide replay the ratio runs from 0.90 to 1.10 (median 1.02); under the other levels its median runs from 6.5 to 15.0. Plant-wide replays sit at the threshold, so whether each one lands in the detected or the missed column turns on small numerical differences, and another machine splits that row differently. Process data alone does not reliably catch plant-wide replay.
+The highest anomaly score during each attack, divided by the alarm threshold, shows how firmly JANUS sees the attack. Under plant-wide replay the ratio runs from 0.89 to 1.07 (median 1.00); under the other levels its median runs from 6.4 to 14.8. Plant-wide replays sit at the threshold, so whether each one lands in the detected or the missed column turns on small numerical differences, and another machine splits that row differently. Process data alone does not reliably catch plant-wide replay.
 
-Measured on Linux 6.18.44-fc-v1607 with Python 3.13.18, WNTR 1.5.0 and scikit-learn 1.10.0; the blue team's alarm threshold was 3.65. Hydraulic and gradient-boosting numerics differ slightly between platforms, which moves attacks whose peak score sits near the threshold between the detected and missed columns.
+Measured on Windows 11 with Python 3.12.10, WNTR 1.5.0 and scikit-learn 1.10.0; the blue team's alarm threshold was 3.74. Hydraulic and gradient-boosting numerics differ slightly between platforms, which moves attacks whose peak score sits near the threshold between the detected and missed columns.
 <!-- /janus:redteam -->
 
 ### What the campaign shows

@@ -1,0 +1,218 @@
+{
+  "attacks": 7,
+  "asset_hit_rate": 1.0,
+  "claims": 125,
+  "fully_cited_rate": 1.0,
+  "per_attack": [
+    {
+      "attack_id": 8,
+      "incident": "I-feee54560f",
+      "status": "explained",
+      "named_assets": [
+        "PU4",
+        "T3"
+      ],
+      "true_assets": [
+        "PU4",
+        "PU5",
+        "T3"
+      ],
+      "asset_hit": true,
+      "citations": {
+        "triage": {
+          "claims": 3,
+          "fully_cited": 3
+        },
+        "investigate": {
+          "claims": 9,
+          "fully_cited": 9
+        },
+        "explain": {
+          "claims": 5,
+          "fully_cited": 5
+        }
+      }
+    },
+    {
+      "attack_id": 9,
+      "incident": "I-a87f7eae69",
+      "status": "explained",
+      "named_assets": [
+        "T2",
+        "V2"
+      ],
+      "true_assets": [
+        "T2",
+        "V2"
+      ],
+      "asset_hit": true,
+      "citations": {
+        "triage": {
+          "claims": 2,
+          "fully_cited": 2
+        },
+        "investigate": {
+          "claims": 10,
+          "fully_cited": 10
+        },
+        "explain": {
+          "claims": 7,
+          "fully_cited": 7
+        }
+      }
+    },
+    {
+      "attack_id": 10,
+      "incident": "I-46b9cd0365",
+      "status": "explained",
+      "named_assets": [
+        "PU2",
+        "PU3",
+        "T1"
+      ],
+      "true_assets": [
+        "PU1",
+        "PU2",
+        "PU3",
+        "T1"
+      ],
+      "asset_hit": true,
+      "citations": {
+        "triage": {
+          "claims": 3,
+          "fully_cited": 3
+        },
+        "investigate": {
+          "claims": 9,
+          "fully_cited": 9
+        },
+        "explain": {
+          "claims": 6,
+          "fully_cited": 6
+        }
+      }
+    },
+    {
+      "attack_id": 11,
+      "incident": "I-3df7df2200",
+      "status": "explained",
+      "named_assets": [
+        "PU1",
+        "PU2",
+        "PU3",
+        "T1"
+      ],
+      "true_assets": [
+        "PU1",
+        "PU2",
+        "PU3",
+        "T1"
+      ],
+      "asset_hit": true,
+      "citations": {
+        "triage": {
+          "claims": 3,
+          "fully_cited": 3
+        },
+        "investigate": {
+          "claims": 9,
+          "fully_cited": 9
+        },
+        "explain": {
+          "claims": 6,
+          "fully_cited": 6
+        }
+      }
+    },
+    {
+      "attack_id": 12,
+      "incident": "I-0b8633097c",
+      "status": "explained",
+      "named_assets": [
+        "T2",
+        "V2"
+      ],
+      "true_assets": [
+        "T2",
+        "V2"
+      ],
+      "asset_hit": true,
+      "citations": {
+        "triage": {
+          "claims": 3,
+          "fully_cited": 3
+        },
+        "investigate": {
+          "claims": 10,
+          "fully_cited": 10
+        },
+        "explain": {
+          "claims": 6,
+          "fully_cited": 6
+        }
+      }
+    },
+    {
+      "attack_id": 13,
+      "incident": "I-f9b4999159",
+      "status": "explained",
+      "named_assets": [
+        "PU10",
+        "PU11",
+        "T5",
+        "T7"
+      ],
+      "true_assets": [
+        "PU10",
+        "PU11",
+        "T7"
+      ],
+      "asset_hit": true,
+      "citations": {
+        "triage": {
+          "claims": 4,
+          "fully_cited": 4
+        },
+        "investigate": {
+          "claims": 8,
+          "fully_cited": 8
+        },
+        "explain": {
+          "claims": 6,
+          "fully_cited": 6
+        }
+      }
+    },
+    {
+      "attack_id": 14,
+      "incident": "I-304ac0cc61",
+      "status": "explained",
+      "named_assets": [
+        "PU6",
+        "PU7",
+        "T4"
+      ],
+      "true_assets": [
+        "PU6",
+        "PU7",
+        "T4",
+        "T6"
+      ],
+      "asset_hit": true,
+      "citations": {
+        "triage": {
+          "claims": 3,
+          "fully_cited": 3
+        },
+        "investigate": {
+          "claims": 7,
+          "fully_cited": 7
+        },
+        "explain": {
+          "claims": 6,
+          "fully_cited": 6
+        }
+      }
+    }
+  ]
+}
