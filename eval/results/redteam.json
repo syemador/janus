@@ -1,6 +1,6 @@
 {
   "planner": "systematic",
-  "created": "2026-12-11T16:23:58",
+  "created": "2026-12-12T10:28:02",
   "summary": {
     "episodes": 198,
     "actions": 54,
@@ -19,7 +19,12 @@
         "detected": 36,
         "missed": 0,
         "median_ttd_hours": 3,
-        "max_ttd_hours": 30
+        "max_ttd_hours": 30,
+        "peak_over_threshold": {
+          "min": 1.038,
+          "median": 15.025,
+          "max": 30803914.638
+        }
       },
       {
         "concealment": "replay",
@@ -28,7 +33,12 @@
         "detected": 36,
         "missed": 0,
         "median_ttd_hours": 1,
-        "max_ttd_hours": 5
+        "max_ttd_hours": 5,
+        "peak_over_threshold": {
+          "min": 4.529,
+          "median": 9.129,
+          "max": 30803914.633
+        }
       },
       {
         "concealment": "replay_noisy",
@@ -37,7 +47,12 @@
         "detected": 36,
         "missed": 0,
         "median_ttd_hours": 1,
-        "max_ttd_hours": 5
+        "max_ttd_hours": 5,
+        "peak_over_threshold": {
+          "min": 4.523,
+          "median": 9.044,
+          "max": 30803914.636
+        }
       },
       {
         "concealment": "replay_all",
@@ -46,7 +61,12 @@
         "detected": 36,
         "missed": 0,
         "median_ttd_hours": 1,
-        "max_ttd_hours": 8
+        "max_ttd_hours": 8,
+        "peak_over_threshold": {
+          "min": 2.044,
+          "median": 6.501,
+          "max": 30803914.647
+        }
       },
       {
         "concealment": "replay_plant",
@@ -55,7 +75,12 @@
         "detected": 22,
         "missed": 14,
         "median_ttd_hours": 33,
-        "max_ttd_hours": 54
+        "max_ttd_hours": 54,
+        "peak_over_threshold": {
+          "min": 0.899,
+          "median": 1.022,
+          "max": 1.104
+        }
       }
     ]
   },
@@ -2033,7 +2058,7 @@
     }
   ],
   "manifest": {
-    "platform": "Linux 6.18.44-fc-v1523",
+    "platform": "Linux 6.18.44-fc-v1607",
     "python": "3.13.18",
     "wntr": "1.5.0",
     "scikit_learn": "1.10.0",

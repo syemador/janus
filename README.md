@@ -254,7 +254,7 @@ sequenceDiagram
   L->>J: ingest: one incident per source host and burst
 ```
 
-`python -m janus honeypot demo` starts the decoys on this machine, runs a scripted probe against them, ingests the log and lists the incident:
+`python -m janus honeypot demo` starts the decoys on this machine, runs a scripted probe against them, ingests the log and lists the incident. A session looks like the one below; the register values follow the clock, and incident IDs differ from run to run.
 
 ```
 decoys listening on 127.0.0.1:43537
@@ -333,7 +333,9 @@ The systematic planner ran 198 attacks and completed 54 of 54 actions on the att
 
 JANUS missed 14 harmful actions under some concealment: `PU1-force_off`, `PU2-thresholds-drain`, `L_T1-spoof_high`, `PU5-thresholds-overflow`, `L_T3-spoof_low`, `PU6-thresholds-overflow`, `PU8-force_on`, `PU8-force_off`, `PU10-force_on`, `PU11-thresholds-overflow`, `L_T4-spoof_low`, `L_T4-spoof_high`, `L_T5-spoof_low`, `L_T7-spoof_low`.
 
-Measured on Linux 6.18.44-fc-v1523 with Python 3.13.18, WNTR 1.5.0 and scikit-learn 1.10.0; the blue team's alarm threshold was 3.65. Hydraulic and model numerics differ slightly between platforms, so another machine can move a few borderline attacks between rows.
+The highest anomaly score during each attack, divided by the alarm threshold, shows how firmly JANUS sees the attack. Under plant-wide replay the ratio runs from 0.90 to 1.10 (median 1.02); under the other levels its median runs from 6.5 to 15.0. Plant-wide replays sit at the threshold, so whether each one lands in the detected or the missed column turns on small numerical differences, and another machine splits that row differently. Process data alone does not reliably catch plant-wide replay.
+
+Measured on Linux 6.18.44-fc-v1607 with Python 3.13.18, WNTR 1.5.0 and scikit-learn 1.10.0; the blue team's alarm threshold was 3.65. Hydraulic and gradient-boosting numerics differ slightly between platforms, which moves attacks whose peak score sits near the threshold between the detected and missed columns.
 <!-- /janus:redteam -->
 
 ### What the campaign shows
@@ -439,7 +441,7 @@ flowchart LR
 - Detector settings are tuned on BATADAL training set 2 and the test set is scored once. The simulation blue team's threshold comes from attack-free weeks only.
 - Seeds are fixed: the gas pipeline split follows capture order, the residual model and classifiers use seed 0, and each red-team action has its own seed.
 - Ground-truth labels never enter the evidence store, so the agents' accuracy is measured against labels they cannot read.
-- Hydraulic and gradient-boosting numerics differ slightly between platforms, so results can move by a few borderline attacks between Windows and Linux; each result file names the platform that produced it.
+- Hydraulic and gradient-boosting numerics differ slightly between platforms. Attacks whose peak anomaly score sits near the alarm threshold, which in the red-team campaign means the plant-wide replays, can land on either side of it on another machine; each result file names the platform that produced it.
 
 ## Repository layout
 
